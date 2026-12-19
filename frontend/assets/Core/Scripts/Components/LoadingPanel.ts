@@ -54,12 +54,20 @@ export class LoadingPanel extends ComponentBase {
                     app.network.client();
                 } else {
                     // 获取用户昵称和头像
+                    const loadingNode = this.node;
                     MiniSdk.createUserInfoButton().then(userInfo => {
+                        if (!loadingNode?.isValid) {
+                            return;
+                        }
                         userInfo.nickName && (DataManager.selfModel.userName = userInfo.nickName);
                         userInfo.avatarUrl && (DataManager.selfModel.headImg = userInfo.avatarUrl);
                         // 初始化网络管理器
                         app.network.client();
-                    }).catch(() => app.ui.showTips("获取用户信息失败"));
+                    }).catch(() => {
+                        if (loadingNode?.isValid) {
+                            app.ui.showTips("获取用户信息失败");
+                        }
+                    });
                 }
             } else {
                 this.node.getChildByPath("").active = false;
@@ -72,6 +80,9 @@ export class LoadingPanel extends ComponentBase {
      * @param _progress 进度值。0 ～ 1
      */
     updateProgress(_progress: number) {
+        if (!this.node?.isValid) {
+            return;
+        }
         this.node.active = true;
         if (this.progress) {
             this.progress.progress = _progress;
@@ -83,7 +94,7 @@ export class LoadingPanel extends ComponentBase {
      * 如果 DataManager.selfModel.token 存在，则将节点设置为不可见
      */
     hide() {
-        if (DataManager.selfModel.token && this.progress?.progress == 1) {
+        if (this.node?.isValid && DataManager.selfModel.token && this.progress?.progress == 1) {
             this.node.active = false;
         }
     }

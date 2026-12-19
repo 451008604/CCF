@@ -22,6 +22,11 @@ export class UIMgr {
     /**当前展示的场景 */
     private curShowScene: Node = null;
 
+    // 只提交最后一次场景切换结果，旧请求完成后直接丢弃。
+    private sceneRequestId = 0;
+    // 场景切换会推进 UI 版本，阻止旧的背景和弹窗请求继续挂载。
+    private uiVersion = 0;
+
     /**背景层 */
     private background: Node = null;
     /**场景层 */
@@ -41,9 +46,16 @@ export class UIMgr {
      * @param _rNode 场景根节点
      */
     init(_rNode: Node) {
-        if (this._rootNode) {
+        // 根节点销毁后允许新场景重新绑定，避免继续持有旧场景的层节点。
+        if (this.isNodeValid(this._rootNode)) {
             return;
         }
+        if (!this.isNodeValid(_rNode)) {
+            app.log.err("初始化场景根节点失败：节点无效");
+            return;
+        }
+        this.sceneRequestId++;
+        this.uiVersion++;
         this._rootNode = _rNode;
 
         this.background = this.rootNode.getChildByName("Background");
@@ -92,10 +104,21 @@ export class UIMgr {
      * @param bgResPath 背景图片资源的路径
      */
     setBackground(bgResPath: string) {
+        const version = this.uiVersion;
+        const background = this.background;
         app.res.loadRes<SpriteFrame>(bgResPath).then((res) => {
-            const bgSprite = this.background.getComponent(Sprite);
+            if (version !== this.uiVersion || !this.isNodeValid(background) || background !== this.background) {
+                return;
+            }
+            const bgSprite = background.getComponent(Sprite);
+            if (!bgSprite) {
+                app.log.err("背景节点未找到 Sprite 组件");
+                return;
+            }
             bgSprite.spriteFrame = res;
-            this.adaptBackgroundToScreen(this.background);
+            this.adaptBackgroundToScreen(background);
+        }).catch((error) => {
+            app.log.err(`设置背景资源失败${bgResPath}`, error);
         });
     }
 
@@ -127,20 +150,48 @@ export class UIMgr {
      * @param scenePath 场景路径
      */
     async switchScene(scenePath: string) {
-        for (const child of this.panelLayer?.children) {
+        const requestId = ++this.sceneRequestId;
+        const version = ++this.uiVersion;
+        const sceneLayer = this.sceneLayer;
+        const loadingComponent = this.loadingComponent;
+
+        // 先复制列表，再逐个移除，避免修改 children 时跳过相邻面板。
+        for (const child of [...(this.panelLayer?.children ?? [])]) {
             this.closePanel(child.uuid);
         }
 
-        const prefab = await app.res.loadRes<Prefab>(scenePath, (progress: number) => { this.loadingComponent?.updateProgress(progress); });
-        this.loadingComponent?.hide();
-        // 移除上一个场景
-        this.sceneLayer.removeChild(this.curShowScene);
-        this.curShowScene?.destroy();
-        // 加载新的场景
-        const sceneNode = instantiate(prefab);
-        this.sceneLayer.addChild(sceneNode);
-        this.curShowScene = sceneNode;
-        return sceneNode;
+        try {
+            const prefab = await app.res.loadRes<Prefab>(scenePath, (progress: number) => {
+                if (requestId !== this.sceneRequestId || version !== this.uiVersion || !this.isNodeValid(loadingComponent?.node)) {
+                    return;
+                }
+                loadingComponent.updateProgress(progress);
+            });
+
+            // await 之后必须再次确认请求和挂载层仍然有效。
+            if (requestId !== this.sceneRequestId || version !== this.uiVersion || !this.isNodeValid(sceneLayer) || !prefab) {
+                return null;
+            }
+
+            if (this.isNodeValid(loadingComponent?.node)) {
+                loadingComponent.hide();
+            }
+
+            // 移除上一个场景
+            if (this.isNodeValid(this.curShowScene)) {
+                sceneLayer.removeChild(this.curShowScene);
+                this.curShowScene.destroy();
+            }
+
+            // 加载新的场景
+            const sceneNode = instantiate(prefab);
+            sceneLayer.addChild(sceneNode);
+            this.curShowScene = sceneNode;
+            return sceneNode;
+        } catch (error) {
+            app.log.err(`切换场景失败${scenePath}`, error);
+            return null;
+        }
     }
 
     /**
@@ -148,14 +199,25 @@ export class UIMgr {
      * @param viewPath 弹窗视图预制体路径
      */
     async openPanel(viewPath: string) {
-        const prefab = await app.res.loadRes<Prefab>(viewPath);
-        // 防止点击穿透
-        if (!this.panelLayer.getComponent(BlockInputEvents)) {
-            this.panelLayer.addComponent(BlockInputEvents);
+        const version = this.uiVersion;
+        const panelLayer = this.panelLayer;
+
+        try {
+            const prefab = await app.res.loadRes<Prefab>(viewPath);
+            if (version !== this.uiVersion || !this.isNodeValid(panelLayer) || !prefab) {
+                return null;
+            }
+            // 防止点击穿透
+            if (!panelLayer.getComponent(BlockInputEvents)) {
+                panelLayer.addComponent(BlockInputEvents);
+            }
+            const node = instantiate(prefab);
+            panelLayer.addChild(node);
+            return node;
+        } catch (error) {
+            app.log.err(`打开面板失败${viewPath}`, error);
+            return null;
         }
-        const node = instantiate(prefab);
-        this.panelLayer.addChild(node);
-        return node;
     }
 
     /**
@@ -163,9 +225,15 @@ export class UIMgr {
      * @param childUuid 弹窗节点uuid
      */
     closePanel(childUuid: string) {
+        if (!this.isNodeValid(this.panelLayer)) {
+            return;
+        }
         const node = this.panelLayer.getChildByUuid(childUuid);
+        if (!this.isNodeValid(node)) {
+            return;
+        }
         this.panelLayer.removeChild(node);
-        node?.destroy();
+        node.destroy();
         // 子节点清空时允许点击穿透
         if (this.panelLayer.children.length == 0) {
             this.panelLayer.getComponent(BlockInputEvents)?.destroy();
@@ -229,6 +297,10 @@ export class UIMgr {
         // 执行动画
         tween(bgNodeOpacity).delay(duration).to(.5, { opacity: 0 }).start();
         tween(bgNode).delay(duration).by(.5, { position: v3(0, 100, 0) }).destroySelf().start();
+    }
+
+    private isNodeValid(node: Node) {
+        return !!node && node.isValid;
     }
 
 }

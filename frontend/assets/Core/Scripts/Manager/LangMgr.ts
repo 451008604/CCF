@@ -19,6 +19,8 @@ export class LangMgr {
     private curLang: string;
     // 缓存的语言数据
     private langData: Record<string, Set<string>> = {};
+    // 同一分包和语言只保留一个进行中的加载任务。
+    private loadingLanguages: Record<string, Map<string, Promise<void>>> = {};
 
     private async init() {
         const curLang = app.storage.getText("language") || sys.language || "zh";
@@ -63,12 +65,32 @@ export class LangMgr {
         }
 
         const filePath = `/Res/Lang/Lable/${langCode}`;
-        if (assetManager.bundles.get(bundleName).getInfoWithPath(filePath)) {
-            const langAsset = await app.res.loadRes<JsonAsset>(`${bundleName}` + filePath);
-            this.langData[langCode] = { ...this.langData[langCode], ...langAsset.json };
-            loadedLanguages.add(langCode);
-            this.loadedBundles[bundleName] = loadedLanguages;
+        const bundle = assetManager.bundles.get(bundleName);
+        if (!bundle || !bundle.getInfoWithPath(filePath)) {
+            return;
         }
+
+        const bundleLoading = this.loadingLanguages[bundleName] || new Map<string, Promise<void>>();
+        this.loadingLanguages[bundleName] = bundleLoading;
+        let loading = bundleLoading.get(langCode);
+        if (!loading) {
+            loading = (async () => {
+                try {
+                    // 等待期间可能已经由其他调用完成，避免重复合并语言数据。
+                    if (loadedLanguages.has(langCode)) {
+                        return;
+                    }
+                    const langAsset = await app.res.loadRes<JsonAsset>(`${bundleName}` + filePath);
+                    this.langData[langCode] = { ...this.langData[langCode], ...langAsset.json };
+                    loadedLanguages.add(langCode);
+                    this.loadedBundles[bundleName] = loadedLanguages;
+                } finally {
+                    bundleLoading.delete(langCode);
+                }
+            })();
+            bundleLoading.set(langCode, loading);
+        }
+        await loading;
     }
 
     /**

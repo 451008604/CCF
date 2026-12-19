@@ -14,13 +14,18 @@ export class ResMgr {
      * @param progressFun 进度回调函数
      * @returns 加载完成后的Promise
      */
-    async loadRes<T extends Asset>(resPath: string, progressFun?: (progress: number) => void,) {
+    async loadRes<T extends Asset>(resPath: string, progressFun?: (progress: number) => void,): Promise<T> {
         try {
             const { bundleName, path } = Parser.path(resPath);
             const bundle = await app.bundle.getBundle(bundleName, progressFun);
+            if (!bundle) {
+                throw new Error(`分包${bundleName}未找到`);
+            }
             return await this.loadAsset<T>(bundle, path);
         } catch (error) {
             app.log.err(`加载资源失败${resPath}`, error);
+            // 保留失败状态，让调用方可以停止后续的实例化或挂载操作。
+            throw error;
         }
     }
 
@@ -30,13 +35,17 @@ export class ResMgr {
      * @param progressFun 进度回调函数
      * @returns 加载完成后的Promise
      */
-    async loadResDir(resPath: string, progressFun?: (progress: number) => void) {
+    async loadResDir(resPath: string, progressFun?: (progress: number) => void): Promise<Asset[]> {
         try {
             const { bundleName, path } = Parser.path(resPath);
             const bundle = await app.bundle.getBundle(bundleName, progressFun);
+            if (!bundle) {
+                throw new Error(`分包${bundleName}未找到`);
+            }
             return await this.loadAssetDir(bundle, path);
         } catch (error) {
             app.log.err(`加载资源目录失败${resPath}`, error);
+            throw error;
         }
     }
 
