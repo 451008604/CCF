@@ -11,6 +11,7 @@ import { UIMgr } from "./Manager/UIMgr";
 import { NetWorkMgr } from "./Manager/NetWorkMgr";
 import { MiniSdk } from "./Utils/MiniSdk";
 import { Config } from "./Utils/Config";
+import { VMMgr } from "./MVVM/VMMgr";
 /**
  * Core 类
  * 负责映射导出框架接口
@@ -51,6 +52,9 @@ export class Core {
 
     /**配置管理器 */
     config: Config = Config.instance;
+
+    /**MVVM ViewModel 管理器 */
+    vm: VMMgr = VMMgr.instance;
 }
 
 /** 全局 Window 接口 */
