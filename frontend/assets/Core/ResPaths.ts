@@ -5,6 +5,18 @@
  */
 export const ResPaths = {
 
+	ExampleBundle: {
+		"ExampleItemPrefab": "ExampleBundle/ExampleItem",
+		"ExampleMVVMScenePrefab": "ExampleBundle/ExampleMVVMScene",
+		"ExamplePanelPrefab": "ExampleBundle/ExamplePanel",
+		"ExampleScenePrefab": "ExampleBundle/ExampleScene",
+		"ExampleSubScenePrefab": "ExampleBundle/ExampleSubScene",
+		"Demo_configJson": "ExampleBundle/Res/demo_config",
+		"Demo_noteTxt": "ExampleBundle/Res/demo_note",
+		"EnJson": "ExampleBundle/Res/i18n/en",
+		"ZhJson": "ExampleBundle/Res/i18n/zh",
+	},
+
 	MainBundle: {
 		"LoadingViewPrefab": "MainBundle/LoadingView",
 		"MainScenePrefab": "MainBundle/MainScene",

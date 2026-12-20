@@ -1,0 +1,18 @@
+{
+  "framework": "CCF",
+  "version": "1.0.0",
+  "bundle": "ExampleBundle",
+  "modules": [
+    "UIMgr",
+    "ResMgr",
+    "BundleMgr",
+    "EventMgr",
+    "StorageMgr",
+    "TimerMgr",
+    "LangMgr",
+    "AudioMgr",
+    "LogMgr",
+    "NetWorkMgr"
+  ],
+  "tips": "该 JSON 通过 app.res.GetJson 异步加载"
+}
