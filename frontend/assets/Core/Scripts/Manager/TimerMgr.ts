@@ -47,12 +47,15 @@ export class TimerMgr {
     /**
      * 添加定时任务
      * @param task 定时任务
+     * @returns 定时任务ID，可用于 removeTimer 取消任务
      */
-    addTimer(task: TimerTask) {
+    addTimer(task: TimerTask): number {
         if (!task.nextRunTime) {
             task.nextRunTime = Time.getNowSeconds() + task.interval;
         }
-        this.taskMap.set(this.taskId++, task);
+        const id = this.taskId++;
+        this.taskMap.set(id, task);
+        return id;
     }
 
     /**

@@ -43,7 +43,7 @@ export class EventMgr {
      * @param cmd 事件ID
      * @param data 形参数据
      */
-    send(cmd: MsgId | FrameEnumEventMsgID, ...data: any) {
+    send(cmd: MsgId | FrameEnumEventMsgID | (number & {}), ...data: any) {
         this.listenMap.get(cmd)?.forEach((callback, thisObject) => {
             callback.call(thisObject, ...data);
         });

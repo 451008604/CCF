@@ -4,8 +4,6 @@ import { EDITOR } from "cc/env";
 const { ccclass, property, requireComponent } = _decorator;
 
 @ccclass('I18nLabel')
-@requireComponent(Label)
-@requireComponent(RichText)
 export class I18nLabel extends I18nBase {
     @property({ visible: true, displayName: "多语言key" })
     private _key: string = "";

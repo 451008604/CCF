@@ -25,7 +25,7 @@ export class AudioMgr {
     private effectVolume: number;
 
     /**当前音效组件池索引 */
-    private effectSourceIndex: number;
+    private effectSourceIndex: number = 0;
 
 
     init() {
@@ -120,7 +120,9 @@ export class AudioMgr {
      */
     setMusicVolume(volume: number) {
         this.musicVolume = volume;
-        this.musicSource.volume = volume;
+        if (this.musicSource) {
+            this.musicSource.volume = volume;
+        }
         app.storage.setData("musicVolume", volume);
     }
 
@@ -129,7 +131,7 @@ export class AudioMgr {
      * @returns 当前音乐音量，范围 0 ～ 1
      */
     getMusicVolume() {
-        return this.musicVolume;
+        return this.musicVolume ?? 0.5;
     }
 
     /**
@@ -147,6 +149,6 @@ export class AudioMgr {
      * @returns 当前音效音量，范围 0 ～ 1
      */
     getEffectVolume() {
-        return this.effectVolume;
+        return this.effectVolume ?? 0.5;
     }
 }
