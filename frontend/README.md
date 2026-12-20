@@ -8,7 +8,8 @@
 frontend/
 ├── assets/                # 项目资源目录
 │   ├── Bundles/          # 游戏资源包
-│   │   └── MainBundle/   # 主要游戏场景资源
+│   │   ├── MainBundle/   # 主要游戏场景资源
+│   │   └── ExampleBundle/  # 框架用法示例
 │   ├── Core/             # 核心框架代码
 │   │   └── Scripts/      # 框架脚本
 │   ├── Model/            # 数据模型
@@ -33,6 +34,7 @@ frontend/
 - **多语言管理器 (LangMgr)**: 国际化支持
 - **UI管理器 (UIMgr)**: 场景和弹窗管理
 - **网络管理器 (NetWorkMgr)**: 网络通信管理
+- **MVVM 管理器 (VMMgr / Core/Scripts/MVVM)**: 支持多语言联动的响应式数据绑定（`ViewModel`、`app.vm`、`VMLabel`、`VMNodeActive`、`VMBinder`）
 
 ### 数据管理 (Model)
 
@@ -56,6 +58,17 @@ frontend/
 - 使用 TSRPC 实现前后端通信
 - 支持房间系统
 - 实现了用户认证系统
+
+## 框架用法示例
+
+`assets/Bundles/ExampleBundle` 提供了完整的框架能力示例（全部使用 Cocos `internal` 内置 UI 资源，不依赖外部美术素材）：
+
+- **主示例页 (`ExampleScene`)**：演示 `ComponentBase` 生命周期与事件自动清理、`UIMgr`（多场景切换、弹窗、TOP/CENTER/BOTTOM 多位置提示）、`ResMgr` 异步加载列表项（带竞态保护）、`EventMgr` 跨组件事件、`LangMgr` 多语言切换、`LogMgr` 分级日志、以及 `NetWorkMgr`（TSRPC `RoomList` / `RoomUpdate` 及无服务端回退）。
+- **异步资源与能力实验室 (`ExampleSubScene`)**：演示 `ResMgr`（`GetJson`、`GetText`、`loadResDir`、`GetPrefabNode`、`releaseRes`）、**模拟 5 秒远程异步加载挂载（含重复点击竞态丢弃与 2 秒销毁宿主节点的过期挂载拦截）**、`BundleMgr`（`getBundle` 分包进度）、`StorageMgr`（AES 加密本地存储与清除）、`TimerMgr`（倒计时与取消）、`Crypt`（AES / MD5 加解密）、`AudioMgr`（音乐/音效音量持久化）以及多语言切换。
+- **MVVM 多语言联动页 (`ExampleMVVMScene`)**：演示 `ViewModel`、`app.vm` 命名注册与晚绑定、`VMLabel`（多语言模板 `{field}` + `{@i18nKey}` 嵌套翻译）、`VMNodeActive`（条件显隐）、`VMBinder`（代码式绑定）以及中英切换实时驱动全页面 UI。
+- **示例弹窗 (`ExamplePanel`)**：演示 `btn_close` 自动绑定关闭、通过 `EventMgr` 回传数据，以及弹窗打开状态下直接切换场景自动清理弹窗层。
+
+入口：运行后在主场景点击「进入示例」按钮即可进入示例场景。
 
 ## 技术栈
 
