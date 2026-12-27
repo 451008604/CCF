@@ -1,0 +1,4 @@
+CCF 异步文本资源加载示例 (App.resource.load_text_async)
+- 支持单资源异步加载 (load_resource_async / load_json_async / load_text_async / instantiate_scene_async)
+- 支持目录批量异步加载 (load_dir_async / App.bundle.preload_directory_async)
+- 支持按路径释放资源 (release_resource)

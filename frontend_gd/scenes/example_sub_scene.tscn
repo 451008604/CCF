@@ -1,0 +1,321 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/example_sub_scene.gd" id="1_sub"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar"]
+bg_color = Color(0.085, 0.115, 0.185, 1)
+border_width_bottom = 1
+border_color = Color(0.18, 0.24, 0.36, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.088, 0.118, 0.188, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.18, 0.25, 0.38, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_neutral"]
+bg_color = Color(0.16, 0.215, 0.33, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_accent"]
+bg_color = Color(0.18, 0.45, 0.85, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_warn"]
+bg_color = Color(0.68, 0.34, 0.14, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="ExampleSubScene" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_sub")
+
+[node name="Bg" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.055, 0.075, 0.125, 1)
+
+[node name="RootVBox" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 12
+
+[node name="TopBar" type="PanelContainer" parent="RootVBox"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bar")
+
+[node name="Margin" type="MarginContainer" parent="RootVBox/TopBar"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 10
+
+[node name="HBox" type="HBoxContainer" parent="RootVBox/TopBar/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="btn_back" type="Button" parent="RootVBox/TopBar/Margin/HBox"]
+custom_minimum_size = Vector2(140, 40)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_neutral")
+text = "← 返回示例页"
+
+[node name="lbl_title" type="Label" parent="RootVBox/TopBar/Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "异步资源与框架能力实验室"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="btn_home" type="Button" parent="RootVBox/TopBar/Margin/HBox"]
+custom_minimum_size = Vector2(120, 40)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_neutral")
+text = "回主场景"
+
+[node name="Body" type="HBoxContainer" parent="RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="LeftPanel" type="PanelContainer" parent="RootVBox/Body"]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Margin" type="MarginContainer" parent="RootVBox/Body/LeftPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="Scroll" type="ScrollContainer" parent="RootVBox/Body/LeftPanel/Margin"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Grid" type="GridContainer" parent="RootVBox/Body/LeftPanel/Margin/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+columns = 2
+
+[node name="btn_load_json" type="Button" parent="RootVBox/Body/LeftPanel/Margin/Scroll/Grid"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_accent")
+text = "异步加载 JSON"
+
+[node name="btn_load_text" type="Button" parent="RootVBox/Body/LeftPanel/Margin/Scroll/Grid"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_accent")
+text = "异步加载 Text"
+
+[node name="btn_load_dir" type="Button" parent="RootVBox/Body/LeftPanel/Margin/Scroll/Grid"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_accent")
+text = "批量加载目录"
+
+[node name="btn_load_prefab" type="Button" parent="RootVBox/Body/LeftPanel/Margin/Scroll/Grid"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_accent")
+text = "异步实例化预制体"
+
+[node name="btn_remote_5s" type="Button" parent="RootVBox/Body/LeftPanel/Margin/Scroll/Grid"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_warn")
+text = "模拟5s远程挂载"
+
+[node name="btn_remote_5s_destroy" type="Button" parent="RootVBox/Body/LeftPanel/Margin/Scroll/Grid"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_warn")
+text = "5s加载+2s毁节点"
+
+[node name="btn_release_res" type="Button" parent="RootVBox/Body/LeftPanel/Margin/Scroll/Grid"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_neutral")
+text = "释放单个资源"
+
+[node name="btn_bundle_progress" type="Button" parent="RootVBox/Body/LeftPanel/Margin/Scroll/Grid"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_neutral")
+text = "检查目录预加载"
+
+[node name="btn_storage_add" type="Button" parent="RootVBox/Body/LeftPanel/Margin/Scroll/Grid"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_neutral")
+text = "加密存储 +1"
+
+[node name="btn_storage_clear" type="Button" parent="RootVBox/Body/LeftPanel/Margin/Scroll/Grid"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_neutral")
+text = "清除示例存储"
+
+[node name="btn_timer_toggle" type="Button" parent="RootVBox/Body/LeftPanel/Margin/Scroll/Grid"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_neutral")
+text = "启动/停止定时器"
+
+[node name="btn_crypt_test" type="Button" parent="RootVBox/Body/LeftPanel/Margin/Scroll/Grid"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_neutral")
+text = "加解密测试"
+
+[node name="btn_music_vol" type="Button" parent="RootVBox/Body/LeftPanel/Margin/Scroll/Grid"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_neutral")
+text = "切换音乐音量"
+
+[node name="btn_effect_vol" type="Button" parent="RootVBox/Body/LeftPanel/Margin/Scroll/Grid"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_neutral")
+text = "切换音效音量"
+
+[node name="btn_lang" type="Button" parent="RootVBox/Body/LeftPanel/Margin/Scroll/Grid"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_neutral")
+text = "切换语言 中/EN"
+
+[node name="btn_open_panel" type="Button" parent="RootVBox/Body/LeftPanel/Margin/Scroll/Grid"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_neutral")
+text = "打开弹窗"
+
+[node name="RightVBox" type="VBoxContainer" parent="RootVBox/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="OutputPanel" type="PanelContainer" parent="RootVBox/Body/RightVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Margin" type="MarginContainer" parent="RootVBox/Body/RightVBox/OutputPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 16
+
+[node name="Scroll" type="ScrollContainer" parent="RootVBox/Body/RightVBox/OutputPanel/Margin"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="lbl_output" type="Label" parent="RootVBox/Body/RightVBox/OutputPanel/Margin/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.88, 0.93, 1, 1)
+theme_override_font_sizes/font_size = 15
+text = "等待操作..."
+autowrap_mode = 3
+
+[node name="PreviewPanel" type="PanelContainer" parent="RootVBox/Body/RightVBox"]
+custom_minimum_size = Vector2(0, 152)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Margin" type="MarginContainer" parent="RootVBox/Body/RightVBox/PreviewPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="RootVBox/Body/RightVBox/PreviewPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="lbl_preview_header" type="Label" parent="RootVBox/Body/RightVBox/PreviewPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.58, 0.68, 0.84, 1)
+theme_override_font_sizes/font_size = 13
+text = "预制体 / 远程节点挂载槽 (preview_slot)"
+
+[node name="preview_slot" type="VBoxContainer" parent="RootVBox/Body/RightVBox/PreviewPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3

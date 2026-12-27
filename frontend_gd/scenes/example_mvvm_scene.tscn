@@ -1,0 +1,525 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/example_mvvm_scene.gd" id="1_mvvm"]
+[ext_resource type="Script" path="res://scripts/core/mvvm/vm_label.gd" id="2_vm_label"]
+[ext_resource type="Script" path="res://scripts/core/mvvm/vm_node_active.gd" id="3_vm_active"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar"]
+bg_color = Color(0.085, 0.115, 0.185, 1)
+border_width_bottom = 1
+border_color = Color(0.18, 0.24, 0.36, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.095, 0.13, 0.208, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.20, 0.27, 0.42, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_code_box"]
+bg_color = Color(0.068, 0.094, 0.155, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.22, 0.34, 0.56, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vip"]
+bg_color = Color(0.50, 0.36, 0.07, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.95, 0.78, 0.25, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_warn"]
+bg_color = Color(0.56, 0.14, 0.16, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.96, 0.36, 0.38, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_neutral"]
+bg_color = Color(0.16, 0.215, 0.33, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_primary"]
+bg_color = Color(0.18, 0.45, 0.85, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_purple"]
+bg_color = Color(0.45, 0.30, 0.78, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_danger"]
+bg_color = Color(0.66, 0.22, 0.22, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="ExampleMVVMScene" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_mvvm")
+
+[node name="Bg" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.055, 0.075, 0.125, 1)
+
+[node name="RootVBox" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 14
+
+[node name="TopBar" type="PanelContainer" parent="RootVBox"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bar")
+
+[node name="Margin" type="MarginContainer" parent="RootVBox/TopBar"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 10
+
+[node name="HBox" type="HBoxContainer" parent="RootVBox/TopBar/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="btn_back" type="Button" parent="RootVBox/TopBar/Margin/HBox"]
+custom_minimum_size = Vector2(150, 40)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_neutral")
+
+[node name="Label" type="Label" parent="RootVBox/TopBar/Margin/HBox/btn_back"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_vm_label")
+i18n_key = "mvvm_btn_back"
+default_text = "← 返回示例页"
+
+[node name="lbl_title" type="Label" parent="RootVBox/TopBar/Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_vm_label")
+i18n_key = "mvvm_title"
+default_text = "MVVM + 多语言联动示例"
+
+[node name="btn_home" type="Button" parent="RootVBox/TopBar/Margin/HBox"]
+custom_minimum_size = Vector2(132, 40)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_neutral")
+
+[node name="Label" type="Label" parent="RootVBox/TopBar/Margin/HBox/btn_home"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_vm_label")
+i18n_key = "mvvm_btn_home"
+default_text = "回主场景"
+
+[node name="CardPanel" type="PanelContainer" parent="RootVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Margin" type="MarginContainer" parent="RootVBox/CardPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 18
+
+[node name="VBox" type="VBoxContainer" parent="RootVBox/CardPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="lbl_hero_card" type="Label" parent="RootVBox/CardPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 20
+autowrap_mode = 3
+script = ExtResource("2_vm_label")
+vm_name = "example_hero"
+watch_path = "heroName,roleKey,level,gold,hp"
+i18n_key = "mvvm_hero_card"
+default_text = "角色信息加载中..."
+
+[node name="lbl_status_line" type="Label" parent="RootVBox/CardPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.56, 0.80, 1, 1)
+theme_override_font_sizes/font_size = 16
+script = ExtResource("2_vm_label")
+vm_name = "example_hero"
+watch_path = "statusKey"
+i18n_key = "mvvm_status_line"
+default_text = "当前状态"
+
+[node name="BadgesRow" type="HBoxContainer" parent="RootVBox/CardPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="vip_badge" type="PanelContainer" parent="RootVBox/CardPanel/Margin/VBox/BadgesRow"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_vip")
+
+[node name="Margin" type="MarginContainer" parent="RootVBox/CardPanel/Margin/VBox/BadgesRow/vip_badge"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 6
+
+[node name="lbl_vip" type="Label" parent="RootVBox/CardPanel/Margin/VBox/BadgesRow/vip_badge/Margin"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.68, 1)
+theme_override_font_sizes/font_size = 14
+script = ExtResource("2_vm_label")
+i18n_key = "mvvm_vip_badge"
+default_text = "★ VIP 专属徽章"
+
+[node name="VMNodeActive" type="Node" parent="RootVBox/CardPanel/Margin/VBox/BadgesRow/vip_badge"]
+script = ExtResource("3_vm_active")
+vm_name = "example_hero"
+watch_path = "isVip"
+compare_op = "truthy"
+
+[node name="low_hp_warn" type="PanelContainer" parent="RootVBox/CardPanel/Margin/VBox/BadgesRow"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_warn")
+
+[node name="Margin" type="MarginContainer" parent="RootVBox/CardPanel/Margin/VBox/BadgesRow/low_hp_warn"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 6
+
+[node name="lbl_warn" type="Label" parent="RootVBox/CardPanel/Margin/VBox/BadgesRow/low_hp_warn/Margin"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.88, 1)
+theme_override_font_sizes/font_size = 14
+script = ExtResource("2_vm_label")
+i18n_key = "mvvm_low_hp_warn"
+default_text = "⚠ 生命值过低警告"
+
+[node name="VMNodeActive" type="Node" parent="RootVBox/CardPanel/Margin/VBox/BadgesRow/low_hp_warn"]
+script = ExtResource("3_vm_active")
+vm_name = "example_hero"
+watch_path = "hp"
+compare_op = "<="
+compare_value = "30"
+
+[node name="CodeBindBox" type="PanelContainer" parent="RootVBox/CardPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_code_box")
+
+[node name="Margin" type="MarginContainer" parent="RootVBox/CardPanel/Margin/VBox/CodeBindBox"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
+
+[node name="lbl_code_bind" type="Label" parent="RootVBox/CardPanel/Margin/VBox/CodeBindBox/Margin"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.90, 0.74, 1)
+theme_override_font_sizes/font_size = 15
+text = "代码绑定 (VMBinder)"
+autowrap_mode = 3
+
+[node name="ActionsPanel" type="PanelContainer" parent="RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Margin" type="MarginContainer" parent="RootVBox/ActionsPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 18
+
+[node name="Grid" type="GridContainer" parent="RootVBox/ActionsPanel/Margin"]
+layout_mode = 2
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 14
+columns = 3
+
+[node name="btn_level_up" type="Button" parent="RootVBox/ActionsPanel/Margin/Grid"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_primary")
+
+[node name="Label" type="Label" parent="RootVBox/ActionsPanel/Margin/Grid/btn_level_up"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_vm_label")
+i18n_key = "mvvm_btn_level_up"
+default_text = "升级 (+1 Lv)"
+
+[node name="btn_add_gold" type="Button" parent="RootVBox/ActionsPanel/Margin/Grid"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_primary")
+
+[node name="Label" type="Label" parent="RootVBox/ActionsPanel/Margin/Grid/btn_add_gold"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_vm_label")
+i18n_key = "mvvm_btn_add_gold"
+default_text = "金币 +100"
+
+[node name="btn_damage" type="Button" parent="RootVBox/ActionsPanel/Margin/Grid"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_danger")
+
+[node name="Label" type="Label" parent="RootVBox/ActionsPanel/Margin/Grid/btn_damage"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_vm_label")
+i18n_key = "mvvm_btn_damage"
+default_text = "扣血 -25"
+
+[node name="btn_heal" type="Button" parent="RootVBox/ActionsPanel/Margin/Grid"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_neutral")
+
+[node name="Label" type="Label" parent="RootVBox/ActionsPanel/Margin/Grid/btn_heal"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_vm_label")
+i18n_key = "mvvm_btn_heal"
+default_text = "回满血"
+
+[node name="btn_role" type="Button" parent="RootVBox/ActionsPanel/Margin/Grid"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_neutral")
+
+[node name="Label" type="Label" parent="RootVBox/ActionsPanel/Margin/Grid/btn_role"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_vm_label")
+i18n_key = "mvvm_btn_role"
+default_text = "切换职业"
+
+[node name="btn_status" type="Button" parent="RootVBox/ActionsPanel/Margin/Grid"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_neutral")
+
+[node name="Label" type="Label" parent="RootVBox/ActionsPanel/Margin/Grid/btn_status"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_vm_label")
+i18n_key = "mvvm_btn_status"
+default_text = "切换状态"
+
+[node name="btn_vip" type="Button" parent="RootVBox/ActionsPanel/Margin/Grid"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_purple")
+
+[node name="Label" type="Label" parent="RootVBox/ActionsPanel/Margin/Grid/btn_vip"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_vm_label")
+i18n_key = "mvvm_btn_vip"
+default_text = "切换 VIP"
+
+[node name="btn_lang" type="Button" parent="RootVBox/ActionsPanel/Margin/Grid"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_purple")
+
+[node name="Label" type="Label" parent="RootVBox/ActionsPanel/Margin/Grid/btn_lang"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_vm_label")
+i18n_key = "mvvm_btn_lang"
+default_text = "切换语言 (中/EN)"
+
+[node name="btn_reset" type="Button" parent="RootVBox/ActionsPanel/Margin/Grid"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_neutral")
+
+[node name="Label" type="Label" parent="RootVBox/ActionsPanel/Margin/Grid/btn_reset"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_vm_label")
+i18n_key = "mvvm_btn_reset"
+default_text = "重置数据"
+
+[node name="HintPanel" type="PanelContainer" parent="RootVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Margin" type="MarginContainer" parent="RootVBox/HintPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 12
+
+[node name="lbl_hint" type="Label" parent="RootVBox/HintPanel/Margin"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.74, 0.87, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+script = ExtResource("2_vm_label")
+i18n_key = "mvvm_hint"
+default_text = "说明：所有按钮仅修改 ViewModel 状态或切换语言，脚本中零手动刷新 UI 代码。"

@@ -16,4 +16,4 @@ func _exit_tree() -> void:
 func _on_language_changed(_language_code := "") -> void:
 	if translation_key.is_empty():
 		return
-	text = App.language.text(translation_key, fallback_text)
+	text = App.language.text(translation_key, {}, fallback_text)

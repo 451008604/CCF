@@ -1,0 +1,18 @@
+{
+  "framework": "CCF",
+  "engine": "Godot 4",
+  "version": "1.0.0",
+  "modules": [
+    "UIService",
+    "ResourceService",
+    "BundleService",
+    "EventBus",
+    "StorageService",
+    "TimerService",
+    "LanguageService",
+    "AudioService",
+    "LogService",
+    "VMService"
+  ],
+  "tips": "该 JSON 通过 App.resource.load_json_async 异步加载"
+}
