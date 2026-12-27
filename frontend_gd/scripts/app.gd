@@ -13,24 +13,26 @@ const ConfigScript = preload("res://scripts/core/config.gd")
 const MiniSdkScript = preload("res://scripts/core/mini_sdk.gd")
 const UiScript = preload("res://scripts/core/ui_service.gd")
 const DataManagerScript = preload("res://scripts/model/data_manager.gd")
+const VMServiceScript = preload("res://scripts/core/mvvm/vm_service.gd")
 
-var log
-var event_bus
-var storage
-var resource
-var bundle
-var crypto
-var audio
-var timer
-var language
-var config
-var mini_sdk
-var ui
-var data
+var log: LogService
+var event_bus: EventBus
+var storage: StorageService
+var resource: ResourceService
+var bundle: BundleService
+var crypto = CryptoService
+var audio: AudioService
+var timer: TimerService
+var language: LanguageService
+var config: ConfigService
+var mini_sdk: MiniSdk
+var ui: UIService
+var data: DataManager
+var vm: VMService
 
 # 这些别名对应原 Core 的常用字段，方便后续迁移业务脚本。
-var event
-var res
+var event: EventBus
+var res: ResourceService
 
 func _ready() -> void:
 	# 统一创建服务，保证主场景加载前所有全局依赖已经存在。
@@ -53,6 +55,7 @@ func _ready() -> void:
 	config = ConfigScript.new()
 	mini_sdk = MiniSdkScript.new()
 	ui = UiScript.new()
+	vm = VMServiceScript.new()
 	data = DataManagerScript.new()
 	add_child(data)
 	language.initialize()
