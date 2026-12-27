@@ -1,7 +1,7 @@
 class_name BundleService
 extends RefCounted
 
-# Godot 不需要 Cocos 的 Bundle，保留按目录同步/异步预加载的兼容入口。
+# 按目录预加载资源，允许调用方监听进度。
 func preload_directory(dir_path: String, on_progress: Callable = Callable()) -> Array[Resource]:
 	var resources: Array[Resource] = []
 	var paths: PackedStringArray = _collect_resource_paths(dir_path)

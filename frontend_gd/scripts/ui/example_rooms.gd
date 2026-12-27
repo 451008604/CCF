@@ -7,6 +7,8 @@ extends CenterContainer
 
 func _ready() -> void:
 	$Card/Bar/Join.pressed.connect(func(): client.join_room(number.text))
+	$Card/Choices/Zero.pressed.connect(func(): client.choose(0))
+	$Card/Choices/One.pressed.connect(func(): client.choose(1))
 	$Card/Bar/Leave.pressed.connect(client.leave_room)
 	$Card/Bar/Refresh.pressed.connect(client.refresh)
 	$Card/Back.pressed.connect(func(): App.ui.switch_scene("res://scenes/example_scene.tscn"))
@@ -24,6 +26,15 @@ func _status(message: String) -> void:
 	$Card/Bar/Leave.disabled = not ready or client.room.is_empty()
 	$Card/Bar/Refresh.disabled = client.busy() or not client.room.is_empty()
 	number.editable = ready and client.room.is_empty()
+	_choices()
+
+
+func _choices() -> void:
+	var active: bool = client.room.get("roomStatus") == RoomClient.Status.PLAYING
+	$Card/Choices.visible = active
+	var allowed: bool = active and client.room.currentUserId == client.player_id and not client.busy()
+	$Card/Choices/Zero.disabled = not allowed
+	$Card/Choices/One.disabled = not allowed
 
 
 func _rooms(rooms: Array) -> void:
@@ -37,12 +48,20 @@ func _rooms(rooms: Array) -> void:
 
 
 func _room(room: Dictionary) -> void:
+	_choices()
 	if room.is_empty():
-		$Card/Current.text = "输入相同房号即可加入同一房间。"
+		$Card/Current.text = "输入相同房号加入同一房间，留空自动建房。"
 		return
-	var state := "等待玩家" if room.roomStatus == 0 else "已开局"
+	var state := "等待玩家"
+	match room.roomStatus:
+		RoomClient.Status.PLAYING:
+			var turn := "轮到你选择" if room.currentUserId == client.player_id else "等待对方选择"
+			state = "第 %d 轮 · %s" % [room.round + 1, turn]
+		RoomClient.Status.ENDED, RoomClient.Status.DISMISSED:
+			state = "已结算 · 退出后可重新建房"
 	$Card/Current.text = "房间 %s   ·   %d / %d   ·   %s" % [room.roomId, room.users.size(), room.peopleNum, state]
 	list.clear()
 	for player: Dictionary in room.users.values():
-		list.add_item("座位 %d    %s" % [int(player.pos) + 1, player.userName])
+		var me := "（我）" if player.userId == client.player_id else ""
+		list.add_item("座位 %d    %s%s    本局 %+d 分" % [player.pos + 1, player.userName, me, player.changeScore])
 		list.set_item_disabled(list.item_count - 1, true)

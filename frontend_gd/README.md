@@ -1,8 +1,8 @@
 # CCF Frontend GD (Godot 4.8)
 
-这是 `frontend`（Cocos Creator 3.8.8 TypeScript）的独立 Godot 4.8 GDScript 对齐实现工程。两个工程彼此独立，保持一致的核心分层架构、命名规范与示例功能体验。
+用 Godot 4.8 打开 `project.godot`，按 F5 启动。示例列表、弹窗、资源加载、语言和 MVVM 都可以离线使用。
 
-## 已对齐能力
+## 功能
 
 - **启动与六层 UI 架构**：`Main` 启动流程、`LoadingPanel` 进度条、`Background / SceneLayer / MenuLayer / PanelLayer / TipsLayer / TopLayer` 六层管理，带过期异步切换/弹窗防竞态保护与点击穿透控制
 - **Core 服务体系**：
@@ -30,23 +30,13 @@
 
 ## 联机与离线示例
 
-列表页始终使用本地数据。需要联机时，按[双人房间说明](../README.md)启动本地服务，再点「联机房间」。`RoomClient` 通过 WebSocket 使用 TSRPC 的 JSON 消息格式，支持查询、创建或加入、接收房间更新、退出和手动重连。返回示例页会断开连接。当前使用独立访客，不涉及微信登录。
+按[双人房间说明](../README.md)启动本地服务，进入「联机房间」。地址在 `scripts/core/config.gd` 的 `SERVER_WS_ADDRESS`。列表只显示等待中的房间。留空房号可自动创建，选择列表项可填入房号。
+
+`RoomClient` 管理访客连接、请求序号、心跳和手动重连。它把服务端按座位排列的玩家列表转换成按玩家 ID 查询的字典。房间页通过 `room_changed` 更新座位、回合、选择按钮和分数。返回示例页会断开连接。账号接口通过 `account_received` 返回结果，示例不自动调用。
+
+协议维护见[服务端说明](../backend/README.md)。`room_proto.gd` 处理二进制帧和 Protobuf 编解码，`room_schema.gd` 由协议生成。
 
 资源实验室的「释放卡片场景缓存」只清除框架持有的场景引用。已显示的卡片会保留，再次点击会提示没有缓存。点击「异步实例化预制体」可重新加载。JSON 和文本由文件接口直接读取。
-
-## 主要模块对应关系
-
-| Cocos (`frontend/assets`) | Godot 4 (`frontend_gd`) |
-| --- | --- |
-| `Main.ts` | `scripts/main.gd` (`scenes/main.tscn`) |
-| `Core.ts` | `scripts/app.gd` (Autoload `App`) |
-| `Core/Scripts/Manager/*` | `scripts/core/*` (`ui_service.gd`, `resource_service.gd`, `bundle_service.gd`, `event_bus.gd`, `storage.gd`, `timer_service.gd`, `language_service.gd`, `audio_service.gd`, `logger.gd`, `crypto_service.gd`) |
-| `Core/Scripts/Components/*` | `scripts/core/component_base.gd`, `i18n_base.gd`, `i18n_label.gd`, `i18n_sprite.gd`, `scripts/ui/loading_panel.gd` |
-| `Core/Scripts/MVVM/*` | `scripts/core/mvvm/*` (`view_model.gd`, `vm_service.gd`, `vm_bind_base.gd`, `vm_label.gd`, `vm_node_active.gd`, `vm_binder.gd`) |
-| `Model/DataManager.ts` | `scripts/model/data_manager.gd` |
-| `Bundles/MainBundle/Scripts/MainScene.ts` | `scripts/ui/main_scene.gd` (`scenes/main_scene.tscn`) |
-| `Bundles/ExampleBundle/Scripts/Example*.ts` | `scripts/ui/example_*.gd` (`scenes/example_*.tscn`) |
-| `Bundles/ExampleBundle/Res/*` | `assets/example/*` 与 `locales/zh.json`, `locales/en.json` |
 
 ## 运行与检查
 

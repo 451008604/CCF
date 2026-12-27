@@ -1,7 +1,7 @@
 class_name CryptoService
 extends RefCounted
 
-# 仅保留签名工具。原 Cocos 的 AES 存储实现由 ConfigFile 持久化替代。
+# 数据持久化由 StorageService 负责。
 static func md5(data: String) -> String:
 	var context := HashingContext.new()
 	context.start(HashingContext.HASH_MD5)

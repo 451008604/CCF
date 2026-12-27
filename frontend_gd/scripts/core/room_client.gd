@@ -1,18 +1,27 @@
 class_name RoomClient
 extends Node
 
+const Proto = preload("res://scripts/core/room_proto.gd")
+const Wire = Proto.Wire
+const Status = Proto.Schema.Status
+
 signal rooms_received(rooms: Array)
 signal room_changed(room: Dictionary)
 signal status_changed(message: String)
+signal account_received(method: String, data: Dictionary)
 
 var address := ConfigService.SERVER_WS_ADDRESS
 var room: Dictionary = {}
+var player_id := "guest-%d-%d" % [OS.get_process_id(), randi()]
+var heartbeat_count := 0
 var _peer: WebSocketPeer
-var _player_id := "guest-%d-%d" % [OS.get_process_id(), randi()]
+var _proto := Proto.new()
 var _pending := ""
 var _serial := 0
 var _deadline := 0
 var _heartbeat := 0
+var _nonce := 0
+var _waiting_pong := false
 
 
 func busy() -> bool:
@@ -27,40 +36,51 @@ func refresh() -> void:
 	if busy():
 		return
 	if online():
-		_send("RoomList", {})
+		_send("roomList", {})
 		return
 	_peer = WebSocketPeer.new()
+	_peer.inbound_buffer_size = 256 * 1024
 	_pending = "connect"
 	_deadline = Time.get_ticks_msec() + 5000
-	status_changed.emit("正在连接本地房间服务…")
+	status_changed.emit("正在连接房间服务…")
 	if _peer.connect_to_url(address) != OK:
 		_offline()
 
 
 func join_room(room_id: String) -> void:
-	if not room.is_empty() or room_id.strip_edges().is_empty():
-		return
-	var guest := {
-		"userId": _player_id, "userName": "访客", "token": "", "headImg": "",
-		"score": 0, "changeScore": 0, "gold": 0, "pos": 0, "selectIdx": -1,
-	}
-	_send("JoinRoom", {"roomId": room_id.strip_edges(), "peopleNum": 2, "userInfo": guest})
+	var guest := {"userId": player_id, "userName": "访客"}
+	_send("joinRoom", {"roomId": room_id.strip_edges(), "peopleNum": 2, "userInfo": guest})
 
 
 func leave_room() -> void:
 	if not room.is_empty():
-		_send("ExitRoom", {})
+		_send("exitRoom", {})
+
+
+func choose(idx: int) -> void:
+	_send("userSelect", {"idx": idx})
+
+
+func code_to_session(code: String) -> void:
+	_send("code2Session", {"jsCode": code})
+
+
+func login(user_id: String) -> void:
+	_send("login", {"userId": user_id})
 
 
 func _send(method: String, body: Dictionary) -> void:
 	if not online() or busy():
 		return
-	# 单次只允许一个操作，序号用于忽略已过期的应答。
-	_serial += 1
+	# 同时只等待一个业务应答，推送和心跳独立处理。
+	_serial = (_serial + 1) & 0xffffffff
 	_pending = method
 	_deadline = Time.get_ticks_msec() + 5000
 	status_changed.emit("等待服务器回应…")
-	if _peer.send_text(JSON.stringify([method, body, _serial])) != OK:
+	var request := {"serial": _serial}
+	request[method] = body
+	var data := Proto.frame(Wire.REQUEST, request)
+	if data.is_empty() or _peer.send(data, WebSocketPeer.WRITE_MODE_BINARY) != OK:
 		_offline()
 
 
@@ -77,45 +97,70 @@ func _process(_delta: float) -> void:
 	if _pending == "connect":
 		_pending = ""
 		_heartbeat = now + 5000
+		_waiting_pong = false
+		heartbeat_count = 0
 		refresh()
-	# TSRPC 的心跳是单字节二进制包，不能用 JSON 字符串代替。
-	if online() and now >= _heartbeat:
-		_peer.send(PackedByteArray([0]))
-		_heartbeat = now + 5000
 	while online() and _peer.get_available_packet_count() > 0:
 		var packet := _peer.get_packet()
-		if _peer.was_string_packet():
-			_receive(JSON.parse_string(packet.get_string_from_utf8()))
+		var msg := _proto.parse(packet)
+		if _peer.was_string_packet() or msg.is_empty():
+			_offline()
+			return
+		_receive(msg.id, msg.body)
+	if online() and now >= _heartbeat:
+		_nonce = (_nonce + 1) & 0xffffffff
+		if _waiting_pong or _peer.send(Proto.frame(Wire.PING, {"nonce": _nonce}), WebSocketPeer.WRITE_MODE_BINARY) != OK:
+			_offline()
+			return
+		_waiting_pong = true
+		_heartbeat = now + 5000
 
 
-func _receive(packet: Variant) -> void:
-	if not packet is Array or packet.size() < 2 or not packet[1] is Dictionary:
+# 网络按座位传列表，界面仍按玩家 ID 查询。
+func _room_data(info: Dictionary) -> Dictionary:
+	var users := {}
+	for player: Dictionary in info.users:
+		var profile: Dictionary = player.profile
+		profile.merge({"pos": player.pos, "selectIdx": player.selectIdx, "changeScore": player.changeScore})
+		users[profile.userId] = profile
+	info.users = users
+	return info
+
+
+func _receive(id: int, body: Dictionary) -> void:
+	if id == Wire.PONG:
+		if _waiting_pong and body.nonce == _nonce:
+			_waiting_pong = false
+			heartbeat_count += 1
 		return
-	var body: Dictionary = packet[1]
-	# 房间推送可能先于加入应答到达，独立处理，不清除正在等待的请求。
-	if packet[0] == "RoomUpdate" and body.get("roomInfo") is Dictionary:
-		var update: Dictionary = body.roomInfo
-		if update.get("users", {}).has(_player_id):
+	if id == Wire.ROOM_UPDATE:
+		var update := _room_data(body.roomInfo)
+		if update.users.has(player_id):
 			room = update
 			room_changed.emit(room)
 		return
-	if packet.size() != 3 or packet[0] != _pending or packet[2] != _serial:
+	if id not in [Wire.RESPONSE, Wire.FAILURE] or not busy() or body.serial != _serial:
 		return
 	var method := _pending
 	_pending = ""
-	if not body.get("isSucc", false):
-		status_changed.emit(str(body.get("err", {}).get("message", "操作失败")))
+	if id == Wire.FAILURE:
+		status_changed.emit(body.message)
 		return
 	match method:
-		"RoomList":
-			rooms_received.emit(body.res.roomList)
+		"roomList":
+			rooms_received.emit(body.roomList.map(_room_data))
 			status_changed.emit("已连接 · 真实房间列表")
-		"JoinRoom":
+		"joinRoom":
 			status_changed.emit("已加入房间")
-		"ExitRoom":
+		"userSelect":
+			status_changed.emit("已提交选择")
+		"exitRoom":
 			room = {}
 			room_changed.emit(room)
 			refresh()
+		"code2Session", "login":
+			status_changed.emit("已收到用户信息")
+			account_received.emit(method, body)
 
 
 func _offline() -> void:

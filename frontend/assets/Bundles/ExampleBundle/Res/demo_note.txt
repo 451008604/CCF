@@ -1,4 +1,0 @@
-CCF 异步文本资源加载示例 (app.res.GetText)
-- 支持单资源异步加载 (loadRes / GetJson / GetText / GetPrefabNode)
-- 支持目录批量异步加载 (loadResDir)
-- 支持按路径释放资源 (releaseRes)

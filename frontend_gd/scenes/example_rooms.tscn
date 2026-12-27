@@ -42,7 +42,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "1001"
 max_length = 32
-placeholder_text = "房号"
+placeholder_text = "留空自动建房"
 
 [node name="Join" type="Button" parent="Card/Bar"]
 custom_minimum_size = Vector2(156, 44)
@@ -63,6 +63,22 @@ text = "刷新列表"
 custom_minimum_size = Vector2(0, 210)
 layout_mode = 2
 size_flags_vertical = 3
+
+[node name="Choices" type="HBoxContainer" parent="Card"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Zero" type="Button" parent="Card/Choices"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 42)
+text = "选择 0"
+
+[node name="One" type="Button" parent="Card/Choices"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 42)
+text = "选择 1"
 
 [node name="Back" type="Button" parent="Card"]
 custom_minimum_size = Vector2(0, 42)

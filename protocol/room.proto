@@ -1,0 +1,85 @@
+syntax = "proto3";
+
+package ccf;
+option go_package = "ccf/pb";
+
+// nets 帧头使用此编号。0 留给框架。
+enum Wire {
+  UNUSED = 0;
+  REQUEST = 1;
+  RESPONSE = 2;
+  FAILURE = 3;
+  ROOM_UPDATE = 4;
+  PING = 5;
+  PONG = 6;
+}
+
+enum Status {
+  WAIT = 0;
+  PLAYING = 1;
+  ENDED = 2;
+  DISMISSED = 3;
+}
+
+message Profile {
+  string user_id = 1;
+  string user_name = 2;
+  string head_img = 3;
+  sint64 score = 4;
+  sint64 gold = 5;
+}
+
+message Player {
+  Profile profile = 1;
+  uint32 pos = 2;
+  sint32 select_idx = 3;
+  sint32 change_score = 4;
+}
+
+message Room {
+  string room_id = 1;
+  Status room_status = 2;
+  uint32 people_num = 3;
+  repeated Player users = 4;
+  uint32 round = 5;
+  string last_user_id = 6;
+  string current_user_id = 7;
+}
+
+message Empty {}
+message JoinRoom {
+  string room_id = 1;
+  uint32 people_num = 2;
+  Profile user_info = 3;
+}
+message UserSelect {
+  optional uint32 idx = 1; // 0 是有效选择，必须区分未填写。
+}
+message Code2Session { string js_code = 1; }
+message Login { string user_id = 1; }
+
+message Request {
+  uint32 serial = 1;
+  oneof action {
+    Empty room_list = 2;
+    JoinRoom join_room = 3;
+    Empty exit_room = 4;
+    UserSelect user_select = 5;
+    Code2Session code2_session = 6;
+    Login login = 7;
+  }
+}
+
+// 加入、退出、选择成功只返回流水号，房间状态统一由独立推送携带。
+message Response {
+  uint32 serial = 1;
+  repeated Room room_list = 2;
+  string openid = 3;
+  Profile user_info = 4;
+}
+message Failure {
+  uint32 serial = 1;
+  string message = 2;
+}
+message RoomUpdate { Room room_info = 1; }
+message Heartbeat { uint32 nonce = 1; }
