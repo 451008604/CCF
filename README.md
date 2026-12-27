@@ -21,9 +21,10 @@
 | `make pack` | 导出不含测试脚本的 `build/ccf.pck` 并检查启动，可用 `godot --main-pack build/ccf.pck` 运行 |
 | `make test` | Go 单元测试、真实 WebSocket 测试和本地模拟服务测试 |
 | `make race` | 启用 Go 竞态检测 |
-| `make godot` | 在临时副本导出 PCK，启动临时 Go 服务，从包内跑无头界面和双客户端对局 |
+| `make test-proto` | 用角色移动消息检查 Go 和 Godot 双向编解码、帧头及错误输入 |
+| `make godot` | 运行互通检查，在临时副本导出 PCK，启动临时 Go 服务，从包内跑无头界面和双客户端对局 |
 | `make check` | 依次构建、运行 Go 测试和 Godot 检查 |
-| `make proto` | 修改 [room.proto](protocol/room.proto) 后重新生成两端协议文件 |
+| `make proto` | 修改 [protocol 目录下的协议](protocol/README.md) 后重新生成 Go 类型、Godot 字段表和消息号映射 |
 
 联调脚本默认使用 `/Applications/Godot.app/Contents/MacOS/Godot`。其他路径可用 `GODOT_BIN=/绝对路径/Godot make godot`。测试使用同一无头进程中的两个独立 WebSocket 连接，通过按钮和界面状态检查结果，不做像素比对。
 

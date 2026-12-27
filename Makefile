@@ -1,4 +1,4 @@
-.PHONY: run build test race proto godot pack check
+.PHONY: run build test race proto test-proto godot pack check
 run:
 	cd backend && go run .
 build:
@@ -8,8 +8,9 @@ test:
 race:
 	cd backend && go test -race ./...
 proto:
-	protoc -I protocol --go_out=backend/pb --go_opt=paths=source_relative protocol/room.proto
 	cd backend && go run ./cmd/gdschema
+test-proto:
+	bash tools/check-godot.sh --proto
 pack:
 	bash tools/check-godot.sh --pack
 godot:

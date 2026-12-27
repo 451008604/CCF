@@ -34,7 +34,7 @@
 
 `RoomClient` 管理访客连接、请求序号、心跳和手动重连。它把服务端按座位排列的玩家列表转换成按玩家 ID 查询的字典。房间页通过 `room_changed` 更新座位、回合、选择按钮和分数。返回示例页会断开连接。账号接口通过 `account_received` 返回结果，示例不自动调用。
 
-协议维护见[服务端说明](../backend/README.md)。`room_proto.gd` 处理二进制帧和 Protobuf 编解码，`room_schema.gd` 由协议生成。
+[protobuf.gd](scripts/core/protobuf.gd) 独立编解码，[nets_socket.gd](scripts/core/nets_socket.gd) 处理帧头、WebSocket 和心跳，[room_client.gd](scripts/core/room_client.gd) 处理请求、应答和房间推送。字段、枚举和消息号映射由 `make proto` 生成。示例和限制见[协议说明](../protocol/README.md)。
 
 资源实验室的「释放卡片场景缓存」只清除框架持有的场景引用。已显示的卡片会保留，再次点击会提示没有缓存。点击「异步实例化预制体」可重新加载。JSON 和文本由文件接口直接读取。
 

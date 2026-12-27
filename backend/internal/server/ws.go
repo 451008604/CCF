@@ -12,6 +12,7 @@ import (
 	"github.com/451008604/nets"
 	"github.com/gorilla/websocket"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/reflect/protoreflect"
 )
 
 type Server struct {
@@ -41,14 +42,25 @@ func New(services Services) *Server {
 	manager := nets.GetInstanceConnManager()
 	manager.SetConnOpened(s.open)
 	manager.SetConnClosed(s.close)
-	router := nets.GetInstanceMsgHandler()
-	router.AddRouter(int32(pb.Wire_REQUEST), func() proto.Message { return &pb.Request{} }, func(c nets.IConnection, m proto.Message) {
-		s.request(c, m.(*pb.Request))
-	})
-	router.AddRouter(int32(pb.Wire_PING), func() proto.Message { return &pb.Heartbeat{} }, func(c nets.IConnection, m proto.Message) {
+	register(pb.Wire_REQUEST, s.request)
+	register(pb.Wire_PING, func(c nets.IConnection, m *pb.Heartbeat) {
 		c.SendMsg(int32(pb.Wire_PONG), m)
 	})
 	return s
+}
+
+// 从业务回调推导消息工厂，启动时与协议声明核对，避免另写编号和类型表。
+func register[M proto.Message](id protoreflect.Enum, handle func(nets.IConnection, M)) {
+	var zero M
+	typ := zero.ProtoReflect().Type()
+	value := id.Descriptor().Values().ByNumber(id.Number())
+	if value == nil || proto.GetExtension(value.Options(), pb.E_Payload) != string(typ.Descriptor().FullName()) {
+		panic("nets 路由与协议不匹配 " + string(typ.Descriptor().FullName()))
+	}
+	nets.GetInstanceMsgHandler().AddRouter(int32(id.Number()),
+		func() proto.Message { return typ.New().Interface() },
+		func(c nets.IConnection, m proto.Message) { handle(c, m.(M)) },
+	)
 }
 
 // 自管监听地址以支持临时端口和 TLS。升级后的读写、拆包和路由交给 nets。

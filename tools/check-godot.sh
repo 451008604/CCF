@@ -18,8 +18,11 @@ trap cleanup EXIT
 # 独立副本避免改动用户的存档、语言设置和工程导入缓存。
 mkdir -p "$tmp/project" "$tmp/home"
 cp -R frontend_gd/{assets,locales,scenes,scripts,project.godot,export_presets.cfg} "$tmp/project/"
-if [[ "$mode" == "--check" ]]; then
-    (cd backend && go build -o "$tmp/ccf" .)
+if [[ "$mode" == "--check" || "$mode" == "--proto" ]]; then
+    if [[ "$mode" == "--check" ]]; then
+        (cd backend && go build -o "$tmp/ccf" .)
+    fi
+    (cd backend && go build -o "$tmp/protocheck" ./cmd/protocheck)
     cp -R tools/godot "$tmp/project/checks"
 elif [[ "$mode" != "--pack" ]]; then
     exit 2
@@ -27,6 +30,13 @@ fi
 export HOME="$tmp/home"
 cd "$tmp/project"
 "$godot" --headless --log-file "$tmp/editor.log" --path "$tmp/project" --editor --quit > "$tmp/import.log" 2>&1 || { cat "$tmp/import.log"; exit 1; }
+if [[ "$mode" != "--pack" ]]; then
+    (cd "$tmp" && ./protocheck write)
+    CCF_CHECK_DIR="$tmp" "$godot" --headless --log-file "$tmp/codec.log" --path "$tmp/project" --script res://checks/protocol.gd 2>&1 | tee "$tmp/protocol.log"
+    if grep -E 'SCRIPT ERROR|ERROR:' "$tmp/import.log" "$tmp/protocol.log"; then exit 1; fi
+    (cd "$tmp" && ./protocheck verify)
+    if [[ "$mode" == "--proto" ]]; then exit 0; fi
+fi
 "$godot" --headless --log-file "$tmp/pack.log" --path "$tmp/project" --export-pack Desktop "$tmp/demo.pck" > "$tmp/export.log" 2>&1 || { cat "$tmp/export.log"; exit 1; }
 cd "$tmp"
 if grep -E 'SCRIPT ERROR|ERROR:' import.log export.log; then exit 1; fi

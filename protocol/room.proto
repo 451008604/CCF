@@ -3,15 +3,17 @@ syntax = "proto3";
 package ccf;
 option go_package = "ccf/pb";
 
+import "nets.proto";
+
 // nets 帧头使用此编号。0 留给框架。
 enum Wire {
   UNUSED = 0;
-  REQUEST = 1;
-  RESPONSE = 2;
-  FAILURE = 3;
-  ROOM_UPDATE = 4;
-  PING = 5;
-  PONG = 6;
+  REQUEST = 1 [(ccf.payload) = "ccf.Request"];
+  RESPONSE = 2 [(ccf.payload) = "ccf.Response"];
+  FAILURE = 3 [(ccf.payload) = "ccf.Failure"];
+  ROOM_UPDATE = 4 [(ccf.payload) = "ccf.RoomUpdate"];
+  PING = 5 [(ccf.payload) = "ccf.Heartbeat"];
+  PONG = 6 [(ccf.payload) = "ccf.Heartbeat"];
 }
 
 enum Status {

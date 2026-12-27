@@ -1,0 +1,29 @@
+syntax = "proto3";
+package check;
+option go_package = "ccf/pb/check";
+
+import "nets.proto";
+import "check/types.proto";
+
+// 仅用于跨语言互通检查，不在游戏服务注册。
+enum Wire {
+  UNUSED = 0;
+  MOVE = 301 [(ccf.payload) = "check.Move"];
+}
+
+message Move {
+  message Point {
+    float x = 1;
+    float y = 2;
+  }
+  Point position = 1;
+  bool running = 2;
+  repeated Point trail = 3;
+  map<string, Point> marks = 4;
+  optional uint32 tick = 5;
+  oneof target {
+    string name = 6;
+    int32 id = 7;
+  }
+  Scalars data = 8;
+}

@@ -1,0 +1,30 @@
+syntax = "proto3";
+package check;
+option go_package = "ccf/pb/check";
+
+message Scalars {
+  enum Mode {
+    WALK = 0;
+    FLY = 1;
+    BACK = -1;
+  }
+  repeated sint32 steps = 1;
+  repeated fixed64 clocks = 2 [packed = false];
+  repeated Mode modes = 3;
+  map<int32, string> names = 4;
+  map<bool, uint32> flags = 5;
+  bytes blob = 6;
+  int64 signed = 7;
+  uint64 unsigned = 8;
+  sint64 delta = 9;
+  fixed32 fixed = 10;
+  sfixed32 offset = 11;
+  sfixed64 distance = 12;
+  double speed = 13;
+  repeated float weights = 14;
+  repeated bool switches = 15;
+  optional bool ready = 16;
+  optional string note = 17;
+  repeated string labels = 18;
+  Mode mode = 19;
+}

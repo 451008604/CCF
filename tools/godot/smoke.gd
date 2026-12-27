@@ -99,7 +99,7 @@ func check_rooms() -> void:
 	await press("Leave")
 	await until(func(): return first.room.is_empty() and not first.busy(), "退出空房")
 	# 强制关闭连接，验证断网不会把旧列表当作在线数据，并可手动重连。
-	first._peer.close()
+	first.disconnect_server()
 	await until(func(): return "未连接" in node("Status").text and node("Join").disabled, "断网提示")
 	await press("Refresh")
 	await until(func(): return first.online() and not first.busy() and not node("Join").disabled, "重新连接")

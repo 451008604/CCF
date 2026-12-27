@@ -35,12 +35,7 @@ docker run --rm -p 127.0.0.1:3010:3010 -p 127.0.0.1:3011:3011 ccf-room
 
 ## 协议和生成
 
-唯一协议源是 [protocol/room.proto](../protocol/room.proto)。在仓库根目录执行 `make proto`。本项目使用 `protoc 22.2` 和 `protoc-gen-go v1.26.0`，后者可用 `go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.26.0` 安装。两个命令都需在 PATH 中。
-
-1. protoc 生成 `pb/room.pb.go`。
-2. `cmd/gdschema` 读取 Go 描述符，生成 Godot 的 `scripts/core/room_schema.gd`，包括消息号、状态、字段号、类型、列表和字段存在性。
-3. `room_proto.gd` 根据生成表编解码 varint、ZigZag、字符串、嵌套消息和消息列表。增加字段类型时同时扩展生成器和编解码器。增加顶层消息时在 `TYPES` 和服务端路由注册对应类型。保留已发布的字段号，删除字段时用 reserved。
-4. 运行 `make check` 和 `make race`。协议源与两端生成文件一起维护。
+在 [protocol](../protocol/README.md) 目录中维护多份 proto3 协议。运行 `make proto`，`cmd/gdschema` 调用 protoc 生成 Go 类型，并用同一次编译的描述符生成 Godot 字段表、枚举和网络消息号映射。`register` 从业务回调推导消息类型，启动时与枚举值上的 `ccf.payload` 核对。添加字段或消息的示例、工具版本和限制见[协议说明](../protocol/README.md)。
 
 已按 `github.com/451008604/nets v1.2.5` 的 `connectionws.go`、`datapack.go` 和 `connectionbase.go` 实现。HTTP 升级后使用 `nets.NewConnectionWS`、连接管理器、路由和 `SendMsg`。显式设置 `ProtocolIsJson=false`。每条 WebSocket 二进制消息携带一个包，前两字节为小端 uint16 消息号，接着两字节是小端 uint16 正文长度，随后是 Protobuf 正文。最大正文 65535 字节。
 

@@ -1,0 +1,10 @@
+syntax = "proto3";
+package ccf;
+option go_package = "ccf/pb";
+
+import "google/protobuf/descriptor.proto";
+
+// 在枚举值上声明 nets 正文的完整消息名。一个类型可用于多个消息号。
+extend google.protobuf.EnumValueOptions {
+  string payload = 51001;
+}
