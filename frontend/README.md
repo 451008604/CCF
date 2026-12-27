@@ -42,18 +42,18 @@
 
 在仓库根目录运行 `bash tools/check-godot.sh`，会从临时导出的 PCK 检查界面交互和联机。
 
-使用 Godot 4.8 打开 `frontend_gd/project.godot`，或通过命令行验证：
+使用 Godot 4.8 打开 `frontend/project.godot`，或通过命令行验证：
 
 ```bash
-/Applications/Godot.app/Contents/MacOS/Godot --path frontend_gd --editor
-/Applications/Godot.app/Contents/MacOS/Godot --headless --path frontend_gd --editor --quit
-/Applications/Godot.app/Contents/MacOS/Godot --headless --path frontend_gd --quit-after 1
+/Applications/Godot.app/Contents/MacOS/Godot --path frontend --editor
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path frontend --editor --quit
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path frontend --quit-after 1
 ```
 
 ## 目录结构
 
 ```text
-frontend_gd/
+frontend/
 ├── project.godot
 ├── assets/
 │   └── example/            # 示例 JSON / Text 资源

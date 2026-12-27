@@ -2,7 +2,7 @@
 
 在仓库根目录执行 `make proto`。本机验证使用 protoc 22.2、protoc-gen-go v1.26.0 和 Go 1.24.13。可用 `go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.26.0` 安装 Go 插件。确保 protoc 和插件都在 PATH 中。
 
-生成器递归读取这里的 `.proto`，通过同一次 protoc 编译生成 [Go 类型](../backend/pb) 和 [Godot 表](../frontend_gd/scripts/core/protocol_schema.gd)。表包含字段、枚举和消息号对应的完整类型名。生成文件直接随工程维护，无需手改。
+生成器递归读取这里的 `.proto`，通过同一次 protoc 编译生成 [Go 类型](../backend/pb) 和 [Godot 表](../frontend/scripts/core/protocol_schema.gd)。表包含字段、枚举和消息号对应的完整类型名。生成文件直接随工程维护，无需手改。
 
 ## 加字段或消息
 
@@ -32,7 +32,7 @@ message Say {
 
 ## 单独复用
 
-只处理 Protobuf 时，使用 [protobuf.gd](../frontend_gd/scripts/core/protobuf.gd) 和生成的字段表。以下示例使用已有的[角色移动测试协议](check/move.proto)。
+只处理 Protobuf 时，使用 [protobuf.gd](../frontend/scripts/core/protobuf.gd) 和生成的字段表。以下示例使用已有的[角色移动测试协议](check/move.proto)。
 
 ```gdscript
 const Schema = preload("res://scripts/core/protocol_schema.gd")
@@ -49,7 +49,7 @@ func example() -> void:
         print(move.position.x, move.running)
 ```
 
-需要网络时，用 [nets_socket.gd](../frontend_gd/scripts/core/nets_socket.gd) 的 `NetsSocket.new(Schema.SCHEMA, Schema.TYPES)`。连接 `connected`、`received(id, body)`、`disconnected` 信号后调用 `open(address)`，在每帧调用 `poll()`，连上后用 `send(id, body)`。可用 `enable_heartbeat(ping, pong)` 启用 nonce 回显心跳。每个 WebSocket 二进制帧包含小端 uint16 消息号、小端 uint16 正文长度和最多 65535 字节的正文。现成用法见 [room_client.gd](../frontend_gd/scripts/core/room_client.gd)。
+需要网络时，用 [nets_socket.gd](../frontend/scripts/core/nets_socket.gd) 的 `NetsSocket.new(Schema.SCHEMA, Schema.TYPES)`。连接 `connected`、`received(id, body)`、`disconnected` 信号后调用 `open(address)`，在每帧调用 `poll()`，连上后用 `send(id, body)`。可用 `enable_heartbeat(ping, pong)` 启用 nonce 回显心跳。每个 WebSocket 二进制帧包含小端 uint16 消息号、小端 uint16 正文长度和最多 65535 字节的正文。现成用法见 [room_client.gd](../frontend/scripts/core/room_client.gd)。
 
 ## 数据约定与限制
 

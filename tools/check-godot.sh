@@ -17,7 +17,7 @@ cleanup() {
 trap cleanup EXIT
 # 独立副本避免改动用户的存档、语言设置和工程导入缓存。
 mkdir -p "$tmp/project" "$tmp/home"
-cp -R frontend_gd/{assets,locales,scenes,scripts,project.godot,export_presets.cfg} "$tmp/project/"
+cp -R frontend/{assets,locales,scenes,scripts,project.godot,export_presets.cfg} "$tmp/project/"
 if [[ "$mode" == "--check" || "$mode" == "--proto" ]]; then
     if [[ "$mode" == "--check" ]]; then
         (cd backend && go build -o "$tmp/ccf" .)

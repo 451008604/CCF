@@ -23,7 +23,7 @@ import (
 )
 
 const source = "../protocol"
-const output = "../frontend_gd/scripts/core/protocol_schema.gd"
+const output = "../frontend/scripts/core/protocol_schema.gd"
 
 func main() {
 	if err := generate(); err != nil {

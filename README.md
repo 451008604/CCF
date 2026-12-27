@@ -1,11 +1,11 @@
 # CCF 游戏框架
 
-[Godot 4.8 前端](frontend_gd/README.md) 和 [Go 房间服务](backend/README.md) 通过二进制 WebSocket 和 Protobuf 通信。列表、弹窗、MVVM、资源加载和语言切换可离线体验。
+[Godot 4.8 前端](frontend/README.md) 和 [Go 房间服务](backend/README.md) 通过二进制 WebSocket 和 Protobuf 通信。列表、弹窗、MVVM、资源加载和语言切换可离线体验。
 
 ## 本机玩一局
 
 1. 安装 Go 1.24.13 或更高版本。在仓库根目录执行 `make run`，也可以执行 `cd backend && go run .`。默认地址是 `ws://127.0.0.1:3010`，无需账号、Redis 或外部服务。
-2. 用 Godot 4.8 打开 `frontend_gd/project.godot`，运行两个游戏实例。两个窗口都点「进入示例」和「联机房间」。
+2. 用 Godot 4.8 打开 `frontend/project.godot`，运行两个游戏实例。两个窗口都点「进入示例」和「联机房间」。
 3. 第一个窗口点「创建或加入」。第二个窗口点「刷新列表」，选同一房间加入。清空房号后创建会自动分配房号。
 4. 根据提示选择 0 或 1。每轮两人共用一个随机答案，猜中加 10 分，猜错减 10 分。第二轮换人先选，两轮后显示本局得分。
 

@@ -9,7 +9,7 @@ go run . -full                    # 另开 HTTP 并读取可选配置
 go test -race ./...
 ```
 
-默认示例只监听回环地址，忽略所有外部配置。完整模式也默认监听本机。两个模式共用 3010 端口，任选其一启动。修改客户端地址请编辑 [config.gd](../frontend_gd/scripts/core/config.gd)。
+默认示例只监听回环地址，忽略所有外部配置。完整模式也默认监听本机。两个模式共用 3010 端口，任选其一启动。修改客户端地址请编辑 [config.gd](../frontend/scripts/core/config.gd)。
 
 ## 完整模式
 
