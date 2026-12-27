@@ -37,6 +37,7 @@ func _ready() -> void:
 	log = LoggerScript.new()
 	storage = StorageScript.new()
 	resource = ResourceScript.new()
+	add_child(resource)
 	bundle = BundleScript.new()
 	crypto = CryptoScript
 	event_bus = EventBusScript.new()
