@@ -28,8 +28,8 @@ export class BundleMgr {
 
             const progressListeners = new Set<(progress: number) => void>();
             const progress = (value: number) => {
-                // 使用快照，避免回调中移除监听器影响本轮通知。
-                for (const listener of [...progressListeners]) {
+                // 显式复制 Set，避免 Web 构建把展开语法转换成数组拼接。
+                for (const listener of Array.from(progressListeners)) {
                     listener(value);
                 }
             };

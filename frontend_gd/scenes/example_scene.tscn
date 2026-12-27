@@ -111,6 +111,13 @@ text = "CCF 框架示例 - 列表与通信"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="btn_rooms" type="Button" parent="RootVBox/TopBar/Margin/HBox"]
+custom_minimum_size = Vector2(132, 40)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_primary")
+text = "联机房间 →"
+
 [node name="btn_mvvm_scene" type="Button" parent="RootVBox/TopBar/Margin/HBox"]
 custom_minimum_size = Vector2(150, 40)
 layout_mode = 2

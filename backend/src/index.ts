@@ -1,3 +1,4 @@
+import axios from "axios";
 import * as path from "path";
 import { HttpConnection, HttpServer, WsServer } from "tsrpc";
 import { serviceProto } from './shared/protocols/serviceProto';
@@ -29,17 +30,6 @@ webSocketServer.flows.postDisconnectFlow.push(v => {
     return v;
 });
 
-
-setInterval(() => {
-    const now = Math.floor(Date.now() / 1000);
-    for (const room of hall.rooms.values()) {
-        if (Object.values(room.users).length == 0) {
-            hall.deleteRoom(room.roomId);
-            continue;
-        }
-    }
-}, 1000);
-
 // Initialize before webSocketServer start
 async function init() {
     await webSocketServer.autoImplementApi(path.resolve(__dirname, 'api'));
@@ -51,11 +41,15 @@ async function init() {
 
 // Entry function
 async function main() {
+    // 只有完整业务服务需要通知外部平台，本地房间示例不发送玩家信息。
+    hall.onPlayerExit = (userId, roomId) => {
+        void axios.post("https://821boxgame.sxycykj.net/api/app/clientAPI/exitCardTable", { user_id: userId, code: roomId })
+            .catch(() => console.warn("退房通知失败", roomId));
+    };
     await init();
     await webSocketServer.start();
     await httpServer.start();
 }
-main();
 
 const httpServer = new HttpServer(serviceProto, { port: 3011, https: ssl });
 httpServer.flows.preRecvDataFlow.push(async v => {
@@ -83,3 +77,8 @@ httpServer.flows.preRecvDataFlow.push(async v => {
     }
     return v;
 });
+
+// 测试只导入服务实例，避免占用开发端口或启动额外的 HTTP 服务。
+if (require.main === module) {
+    main();
+}

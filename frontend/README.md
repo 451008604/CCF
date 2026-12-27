@@ -1,6 +1,10 @@
 # CCF Frontend
 
-基于 Cocos Creator 3.8.4 开发的游戏前端项目，采用 TypeScript 开发，实现了完整的游戏框架设计。
+基于 Cocos Creator 3.8.8 开发的游戏前端项目，采用 TypeScript 开发，实现了完整的游戏框架设计。
+
+## 回归检查
+
+在仓库根目录运行 `node frontend/check.cjs` 检查预制体和语言包。使用 `bash tools/check-cocos.sh` 构建网页版并验证示例交互。详见[项目说明](../README.md)。
 
 ## 项目结构
 
@@ -13,7 +17,7 @@ frontend/
 │   ├── Core/             # 核心框架代码
 │   │   └── Scripts/      # 框架脚本
 │   ├── Model/            # 数据模型
-│   └── Network/          # 网络通信模块
+│   └── NetWork/          # 网络通信模块
 ├── settings/             # 项目配置
 └── package.json         # 项目依赖配置
 ```
@@ -72,7 +76,7 @@ frontend/
 
 ## 技术栈
 
-- Cocos Creator 3.8.4
+- Cocos Creator 3.8.8
 - TypeScript
 - TSRPC (网络通信)
 - Crypto-ES (加密库)

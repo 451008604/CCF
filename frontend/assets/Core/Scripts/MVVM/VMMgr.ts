@@ -36,7 +36,7 @@ export class VMMgr {
         this._vms.set(name, vm);
         const pendingSet = this._pending.get(name);
         if (pendingSet && pendingSet.size > 0) {
-            for (const item of [...pendingSet]) {
+            for (const item of Array.from(pendingSet)) {
                 if (!item.active) {
                     pendingSet.delete(item);
                     continue;
@@ -73,7 +73,7 @@ export class VMMgr {
         }
         const pendingSet = this._pending.get(name);
         if (pendingSet) {
-            for (const item of pendingSet) {
+            for (const item of Array.from(pendingSet)) {
                 item.unsubscribe = undefined;
             }
         }

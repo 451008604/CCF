@@ -5,6 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "tsrpc-cli dev",
+    "demo": "ts-node src/roomServer.ts",
     "build": "tsrpc-cli build",
     "doc": "tsrpc-cli doc",
     "test": "mocha test/**/*.test.ts",

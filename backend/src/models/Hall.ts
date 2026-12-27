@@ -7,51 +7,39 @@ import { webSocketServer } from "..";
 class Hall {
 
     rooms: Map<string, Room> = new Map();
+    onPlayerExit?: (userId: string, roomId: string) => void;
 
-    /**
-     * 创建新房间
-     * @param roomId 房间ID，如果未提供则使用当前时间戳作为ID
-     * @param user 创建房间的用户对象
-     * @param peopleNum 房间的最大人数
-     * @returns 返回新创建的房间对象
-     */
-    createRoom(roomId: string, user: User, peopleNum: number) {
-        // 创建一个新的房间对象，如果未提供roomId则使用当前时间戳作为ID
-        let room = new Room(roomId || Date.now().toString());
-        // 将房间添加到房间列表中
-        this.rooms.set(room.roomId, room);
-        // 设置房间的最大人数
-        room.peopleNum = peopleNum;
-        // 将用户添加到房间中
-        room.addUser(user);
-        // 返回新创建的房间对象
-        return room;
-    }
+    // 只有房号不存在时才能建房，满员或已结束的房间不能被同名覆盖。
+    joinRoom(roomId: string, user: User, peopleNum: number): { ok: true } | { ok: false; message: string } {
+        const existing = this.userRoomByConnId(user.conn.id);
+        if (existing) {
+            if ((roomId && existing.room.roomId !== roomId) || existing.user.userId !== user.userId) {
+                return { ok: false, message: "请先退出当前房间" };
+            }
+            // 同一连接重试只补发快照，不能重置座位和本局分数。
+            webSocketServer.broadcastMsg("RoomUpdate", { roomInfo: existing.room.getRoomData() }, [user.conn]);
+            return { ok: true };
+        }
+        if (this.userExistRoomByUserToken(user.userId)) {
+            return { ok: false, message: "该玩家已在房间中" };
+        }
 
-    /**
-     * 加入房间
-     * @param roomId 房间ID
-     * @param user 用户对象
-     * @returns 加入的房间对象
-     */
-    joinRoom(roomId: string, user: User) {
+        // 保留空房号自动建房的约定，同一毫秒的请求也要分配不同房号。
+        if (!roomId) {
+            let id = Date.now();
+            while (this.rooms.has(String(id))) id++;
+            roomId = String(id);
+        }
         let room = this.rooms.get(roomId);
         if (!room) {
-            return;
+            room = new Room(roomId);
+            room.peopleNum = peopleNum;
+            this.rooms.set(roomId, room);
+        } else if (room.roomStatus !== RoomStatus.GAME_WAIT || Object.keys(room.users).length >= room.peopleNum) {
+            return { ok: false, message: "房间已满或已结束" };
         }
-
-        // 已在房间内
-        if (room.hasUser(user.userId)) {
-            webSocketServer.broadcastMsg("RoomUpdate", { roomInfo: room.getRoomData() }, hall.getUserToConn(room.users));
-            return room;
-        }
-        // 房间存在且人员未满
-        if (room.roomStatus == RoomStatus.GAME_WAIT) {
-            // 加入房间
-            room.addUser(user);
-            return room;
-        }
-        return;
+        room.addUser(user);
+        return { ok: true };
     }
 
     /**

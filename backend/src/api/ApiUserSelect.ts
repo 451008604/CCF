@@ -20,6 +20,10 @@ export default async function (call: ApiCall<ReqUserSelect, ResUserSelect>) {
         return;
     }
 
+    if (call.req.idx !== 0 && call.req.idx !== 1) {
+        call.error("选择无效");
+        return;
+    }
     info.user.selectIdx = call.req.idx;
     if (call.req.idx == info.room.resultReward) {
         // 计算分数

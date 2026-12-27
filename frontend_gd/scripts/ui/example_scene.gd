@@ -25,6 +25,7 @@ var _tips_index: int = 0
 
 func _on_ready_after() -> void:
 	bind_button_click(BTN_BACK_PATH, _on_back)
+	bind_button_click(^"RootVBox/TopBar/Margin/HBox/btn_rooms", _on_rooms)
 	bind_button_click(BTN_MVVM_PATH, _on_goto_mvvm)
 	bind_button_click(BTN_SUB_PATH, _on_goto_sub)
 	bind_button_click(BTN_REFRESH_PATH, refresh)
@@ -42,6 +43,10 @@ func _on_ready_after() -> void:
 
 func _on_back() -> void:
 	await App.ui.switch_scene(MAIN_SCENE_PATH)
+
+
+func _on_rooms() -> void:
+	await App.ui.switch_scene("res://scenes/example_rooms.tscn")
 
 
 func _on_goto_mvvm() -> void:

@@ -1,0 +1,70 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/example_rooms.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/core/room_client.gd" id="2"]
+
+[node name="Rooms" type="CenterContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Client" type="Node" parent="."]
+script = ExtResource("2")
+
+[node name="Card" type="VBoxContainer" parent="."]
+custom_minimum_size = Vector2(720, 460)
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Title" type="Label" parent="Card"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "联机房间  ·  双人示例"
+
+[node name="Status" type="Label" parent="Card"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.58, 0.85, 1, 1)
+
+[node name="Current" type="Label" parent="Card"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "输入相同房号即可加入同一房间。"
+
+[node name="Bar" type="HBoxContainer" parent="Card"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Number" type="LineEdit" parent="Card/Bar"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "1001"
+max_length = 32
+placeholder_text = "房号"
+
+[node name="Join" type="Button" parent="Card/Bar"]
+custom_minimum_size = Vector2(156, 44)
+layout_mode = 2
+text = "创建或加入"
+
+[node name="Leave" type="Button" parent="Card/Bar"]
+custom_minimum_size = Vector2(120, 44)
+layout_mode = 2
+text = "退出房间"
+
+[node name="Refresh" type="Button" parent="Card/Bar"]
+custom_minimum_size = Vector2(120, 44)
+layout_mode = 2
+text = "刷新列表"
+
+[node name="List" type="ItemList" parent="Card"]
+custom_minimum_size = Vector2(0, 210)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Back" type="Button" parent="Card"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "断开并返回示例页"

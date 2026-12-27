@@ -121,7 +121,7 @@ export class ViewModel<T extends Record<string, any> = Record<string, any>> {
      */
     unwatchByTarget(thisObject: Object): void {
         this._watchers.forEach((set, key) => {
-            for (const entry of [...set]) {
+            for (const entry of Array.from(set)) {
                 if (entry.thisObject === thisObject) {
                     set.delete(entry);
                 }
@@ -188,7 +188,7 @@ export class ViewModel<T extends Record<string, any> = Record<string, any>> {
         const emitFor = (watchKey: string, val: any, prev: any) => {
             const set = this._watchers.get(watchKey);
             if (!set) return;
-            for (const entry of [...set]) {
+            for (const entry of Array.from(set)) {
                 if (notified.has(entry)) continue;
                 notified.add(entry);
                 entry.handler.call(entry.thisObject, val, prev, changedPath);

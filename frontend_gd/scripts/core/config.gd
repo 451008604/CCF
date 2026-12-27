@@ -1,7 +1,7 @@
 class_name ConfigService
 extends RefCounted
 
-# 网络尚未迁移，保留地址配置供后续接入使用。
+# 房间示例默认连接本地 WebSocket 服务。
 const SERVER_ADDRESS := "http://127.0.0.1"
 const SERVER_WS_ADDRESS := "ws://127.0.0.1:3010"
 const SERVER_HTTP_ADDRESS := "http://127.0.0.1:3011"

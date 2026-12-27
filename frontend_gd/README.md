@@ -28,9 +28,11 @@
   - `example_sub_scene.tscn` (`ExampleSubScene`)：异步资源与框架能力实验室（JSON/Text/目录/预制体异步加载、**5 秒模拟远程异步加载与竞态/销毁拦截**、**5s 加载 + 2s 主动销毁临时宿主节点演练**、目录预加载进度、持久化存储、定时器、加解密、音量持久化、语言切换）
   - `example_mvvm_scene.tscn` (`ExampleMVVMScene`)：MVVM + 多语言联动示例（所有按钮仅修改 ViewModel 状态或语言，脚本零手动刷新 UI 代码）
 
-## 暂不迁移
+## 联机与离线示例
 
-`frontend/assets/NetWork`、`NetWorkMgr`、TSRPC 协议与后端通信暂保留在原 Cocos 工程中；Godot 示例场景中相关列表数据以本地异步 mock 数据与框架能力演示为主。
+列表页始终使用本地数据。需要联机时，按[双人房间说明](../README.md)启动本地服务，再点「联机房间」。`RoomClient` 通过 WebSocket 使用 TSRPC 的 JSON 消息格式，支持查询、创建或加入、接收房间更新、退出和手动重连。返回示例页会断开连接。当前使用独立访客，不涉及微信登录。
+
+资源实验室的「释放卡片场景缓存」只清除框架持有的场景引用。已显示的卡片会保留，再次点击会提示没有缓存。点击「异步实例化预制体」可重新加载。JSON 和文本由文件接口直接读取。
 
 ## 主要模块对应关系
 
@@ -47,6 +49,8 @@
 | `Bundles/ExampleBundle/Res/*` | `assets/example/*` 与 `locales/zh.json`, `locales/en.json` |
 
 ## 运行与检查
+
+在仓库根目录运行 `bash tools/check-godot.sh`，会从临时导出的 PCK 检查界面交互和联机。
 
 使用 Godot 4.8 打开 `frontend_gd/project.godot`，或通过命令行验证：
 
@@ -68,6 +72,7 @@ frontend_gd/
 │   ├── main.tscn           # 启动根场景（六层 UI + LoadingPanel）
 │   ├── main_scene.tscn     # 主入口页
 │   ├── example_scene.tscn  # 列表、事件、提示与语言示例页
+│   ├── example_rooms.tscn  # 双人联机房间
 │   ├── example_sub_scene.tscn   # 异步资源、5s远程挂载与 Core 能力实验室
 │   ├── example_mvvm_scene.tscn  # MVVM + 多语言联动示例页
 │   ├── example_panel.tscn  # 示例弹窗

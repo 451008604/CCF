@@ -1,6 +1,5 @@
-import axios from "axios";
 import { webSocketServer } from "..";
-import { RoomModel, RoomStatus } from "../shared/global/data";
+import { RoomModel, RoomStatus, UserModel } from "../shared/global/data";
 import { hall } from "./Hall";
 import { User } from "./User";
 
@@ -8,13 +7,12 @@ export class Room implements RoomModel {
 
     constructor(_roomId: string) {
         this.roomId = _roomId;
-        this.resultReward = Math.floor(Math.random() + 0.5);
     }
 
     peopleNum: number = 2;
     resultReward: number = -1;
     roomId: string;
-    users: { [key: string]: User; } = {};
+    users: Record<string, User> = Object.create(null);
     roomStatus: RoomStatus = RoomStatus.GAME_WAIT;
     round: number = 0;
     lastUserId: string = "";
@@ -25,24 +23,18 @@ export class Room implements RoomModel {
      * @param user 用户对象
     */
     addUser(user: User) {
-        // 生成一个包含所有位置的数组
-        let positions = Array.from({ length: Object.keys(this.users).length + 1 }, (_, i) => i);
-        // 遍历当前房间中的用户，移除已占用的位置
-        for (const user of Object.values(this.users)) {
-            positions = positions.filter(pos => pos !== user.pos);
-        }
-        // 获取缺少的最小位置
-        let minPos = positions[0];
-        user.pos = minPos;
+        // 补位时复用空座，先手由座位决定，与加入顺序无关。
+        const occupied = new Set(Object.values(this.users).map(player => player.pos));
+        user.pos = 0;
+        while (occupied.has(user.pos)) user.pos++;
+        user.selectIdx = -1;
+        user.changeScore = 0;
         this.users[user.userId] = user;
 
-        // 如果用户位置为0，则将当前用户ID设置为该用户的ID
-        if (minPos == 0) {
-            this.lastUserId = this.currentUserId = user.userId;
-        }
-
-        // 如果房间中的用户数量达到2个，则将房间状态设置为游戏开始
-        if (Object.values(this.users).length == this.peopleNum) {
+        if (occupied.size + 1 === this.peopleNum) {
+            const first = Object.values(this.users).find(player => player.pos === 0)!;
+            this.lastUserId = this.currentUserId = first.userId;
+            this.resultReward = Math.floor(Math.random() * 2);
             this.roomStatus = RoomStatus.GAME_START;
         }
 
@@ -54,8 +46,20 @@ export class Room implements RoomModel {
      * @param userId 用户ID
     */
     delUser(userId: string) {
+        if (!this.hasUser(userId)) return;
         delete this.users[userId];
-        axios.post("https://821boxgame.sxycykj.net/api/app/clientAPI/exitCardTable", { user_id: userId, code: this.roomId });
+        // 退出和断线共用此路径。未完成的对局作废，已结算的房间不重新开放。
+        if (this.roomStatus === RoomStatus.GAME_START) {
+            this.roomStatus = RoomStatus.GAME_WAIT;
+            this.currentUserId = this.lastUserId = "";
+            this.round = 0;
+            this.resultReward = -1;
+            for (const player of Object.values(this.users)) {
+                player.selectIdx = -1;
+                player.changeScore = 0;
+            }
+        }
+        hall.onPlayerExit?.(userId, this.roomId);
 
         webSocketServer.broadcastMsg("RoomUpdate", { roomInfo: this.getRoomData() }, hall.getUserToConn(this.users));
     }
@@ -130,8 +134,14 @@ export class Room implements RoomModel {
      * 获取房间的详细数据
      * @returns 返回房间的RoomModel对象
      */
-    getRoomData() {
-        return Object.create(this) as Room;
+    getRoomData(): RoomModel {
+        // 广播只传公开字段，避免携带连接对象、会话和本轮答案。
+        const users: Record<string, UserModel> = Object.create(null);
+        for (const { userId, userName, headImg, pos, selectIdx, score, changeScore, gold } of Object.values(this.users)) {
+            users[userId] = { userId, userName, headImg, pos, selectIdx, score, changeScore, gold, token: "" };
+        }
+        const { roomId, roomStatus, round, lastUserId, currentUserId, peopleNum } = this;
+        return { roomId, roomStatus, round, lastUserId, currentUserId, peopleNum, users };
     }
 
 }

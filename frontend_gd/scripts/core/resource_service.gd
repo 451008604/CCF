@@ -17,8 +17,9 @@ func load_scene(path: String) -> PackedScene:
 	var resource: Resource = load_resource(path)
 	return resource as PackedScene
 
-func release_resource(path: String) -> void:
-	_cached_resources.erase(path)
+# 只解除框架持有的引用，已挂载的实例和引擎自身的缓存不受影响。
+func release_resource(path: String) -> bool:
+	return _cached_resources.erase(path)
 
 func release_all() -> void:
 	_cached_resources.clear()

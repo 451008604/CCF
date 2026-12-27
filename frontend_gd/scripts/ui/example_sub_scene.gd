@@ -350,13 +350,12 @@ func _clear_slot(slot: Node) -> void:
 
 
 func _on_release_res() -> void:
-	App.resource.release_resource(DEMO_JSON_PATH)
-	App.ui.show_tips("已释放 demo_config.json 缓存")
-	_set_output(
-		"[ResourceService.release_resource 已调用]\n"
-		+ "已释放: %s\n" % DEMO_JSON_PATH
-		+ "再次点击「异步加载 JSON」将重新读取资源。"
-	)
+	# JSON 是直接读取的文本。用列表和预览实际加载过的场景演示释放。
+	var released := App.resource.release_resource(ITEM_SCENE_PATH)
+	var message := "已释放卡片场景的框架缓存" if released else "卡片场景没有缓存"
+	App.ui.show_tips(message)
+	_set_output(message + "\n" + ITEM_SCENE_PATH
+		+ "\n已显示的卡片会保留。点击「异步实例化预制体」可重新加载。")
 
 
 func _on_check_bundle() -> void:

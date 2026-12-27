@@ -189,7 +189,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 14
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_neutral")
-text = "释放单个资源"
+text = "释放卡片场景缓存"
 
 [node name="btn_bundle_progress" type="Button" parent="RootVBox/Body/LeftPanel/Margin/Scroll/Grid"]
 custom_minimum_size = Vector2(0, 46)
