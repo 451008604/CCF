@@ -22,9 +22,22 @@ func unsubscribe(event_name: StringName, callback: Callable) -> void:
 
 func emit_event(event_name: StringName, payload: Array = []) -> void:
 	# 复制列表，避免回调在广播过程中注销导致遍历失效。
-	var callbacks: Array = []
-	if _listeners.has(event_name):
-		callbacks = _listeners[event_name].duplicate()
-	for callback in callbacks:
-		if callback is Callable and callback.is_valid():
-			callback.callv(payload)
+	if not _listeners.has(event_name):
+		return
+	var current_list: Array = _listeners[event_name]
+	var callbacks: Array = current_list.duplicate()
+	var has_invalid: bool = false
+	for callback: Variant in callbacks:
+		if callback is Callable and (callback as Callable).is_valid():
+			(callback as Callable).callv(payload)
+		else:
+			has_invalid = true
+	if has_invalid and _listeners.has(event_name):
+		var cleaned: Array = []
+		for cb: Variant in _listeners[event_name]:
+			if cb is Callable and (cb as Callable).is_valid():
+				cleaned.append(cb)
+		if cleaned.is_empty():
+			_listeners.erase(event_name)
+		else:
+			_listeners[event_name] = cleaned

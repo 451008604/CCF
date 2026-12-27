@@ -1,13 +1,13 @@
 class_name TimerService
 extends Node
 
-var _next_task_id := 100000
+var _next_task_id: int = 100000
 var _tasks: Dictionary = {}
 
-func add_timer(interval: float, repeat: int, callback: Callable, start_delay := -1.0) -> int:
+func add_timer(interval: float, repeat: int, callback: Callable, start_delay: float = -1.0) -> int:
 	if interval <= 0.0 or repeat == 0 or not callback.is_valid():
 		return -1
-	var task_id := _next_task_id
+	var task_id: int = _next_task_id
 	_next_task_id += 1
 	_tasks[task_id] = {
 		"interval": interval,
@@ -21,17 +21,27 @@ func remove_timer(task_id: int) -> void:
 	_tasks.erase(task_id)
 
 func _process(delta: float) -> void:
-	for task_id in _tasks.keys():
+	for task_id: Variant in _tasks.keys():
 		if not _tasks.has(task_id):
 			continue
 		var task: Dictionary = _tasks[task_id]
-		task.remaining -= delta
-		if task.remaining > 0.0:
+		var remaining: float = float(task["remaining"]) - delta
+		task["remaining"] = remaining
+		if remaining > 0.0:
 			continue
-		task.callback.call()
-		task.repeat -= 1
-		if task.repeat <= 0:
+		var callback: Variant = task.get("callback")
+		if not (callback is Callable) or not (callback as Callable).is_valid():
 			_tasks.erase(task_id)
-		else:
-			task.remaining += task.interval
-			_tasks[task_id] = task
+			continue
+		(callback as Callable).call()
+		if not _tasks.has(task_id):
+			continue
+		var repeat_count: int = int(task["repeat"])
+		if repeat_count > 0:
+			repeat_count -= 1
+			task["repeat"] = repeat_count
+			if repeat_count <= 0:
+				_tasks.erase(task_id)
+				continue
+		task["remaining"] = float(task["remaining"]) + float(task["interval"])
+		_tasks[task_id] = task

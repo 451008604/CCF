@@ -1,4 +1,4 @@
-class_name Logger
+class_name LogService
 extends RefCounted
 
 func info(message: String, details: Variant = null) -> void:
